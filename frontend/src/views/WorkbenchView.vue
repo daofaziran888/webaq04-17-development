@@ -15,6 +15,8 @@
       </div>
     </header>
 
+    <slot name="above-stats" :rows="rows" :total="total" />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -60,6 +62,7 @@
             >
               {{ action }}
             </button>
+            <slot name="row-actions" :row="row" />
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -69,6 +72,8 @@
         </tr>
       </tbody>
     </table></div>
+
+    <slot name="below-table" :rows="rows" :total="total" />
 
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">

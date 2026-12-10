@@ -1,5 +1,41 @@
 import type { EntryRow } from './types'
 
+// 现场照片台账示例：固定 56 条，包含任务场景
+//   P-014 现归属 T-9（待更正为 T-12）；
+//   P-009/P-014 为 T-9 历史核查引用照片；
+//   P-012/P-013 为带 T-12 塔号的现场凭据；
+//   初始没有任何带 T-15 塔号的凭据（T-15 申请需补材料，附件可在流程中进入台账）。
+function buildPhotoSeed(): EntryRow[] {
+  const genericTowers = ['T-01', 'T-02', 'T-03', 'T-04', 'T-05', 'T-06', 'T-07', 'T-08', 'T-10', 'T-11', 'T-13', 'T-14', 'T-16', 'T-17', 'T-18']
+  const special: Record<number, { tower: string; subject: string; note: string; status?: string }> = {
+    9: { tower: 'T-9', subject: 'T-9 杆塔基础核查照片', note: '凭 T-9 完成历史核查时引用' },
+    12: { tower: 'T-12', subject: 'T-12 塔号牌特写（现场凭据）', note: '塔号清晰可辨，带 T-12 塔号的现场凭据' },
+    13: { tower: 'T-12', subject: 'T-12 杆塔全景现场照片', note: 'T-12 塔号与杆体同框，归属更正凭据' },
+    14: { tower: 'T-9', subject: '北岭步道 14 号照片（现场挂 T-9 牌）', note: 'P-014 归属更正对象，现归属 T-9' },
+  }
+  const rows: EntryRow[] = []
+  for (let i = 1; i <= 56; i += 1) {
+    const code = `P-${String(i).padStart(3, '0')}`
+    const spec = special[i]
+    const tower = spec?.tower ?? genericTowers[(i - 1) % genericTowers.length]
+    const status = spec?.status ?? (i % 11 === 0 ? '待确认' : i % 7 === 0 ? '草稿' : '已确认')
+    rows.push({
+      id: i,
+      status,
+      pending: status !== '已确认',
+      abnormal: false,
+      照片编号: code,
+      拍摄对象: spec?.subject ?? `北岭巡线段现场照片 ${code}`,
+      杆塔编号: tower,
+      登记编号: code,
+      负责人: i % 2 === 0 ? '巡线员甲' : '巡线员乙',
+      生效版本: 'v2026.12',
+      附注: spec?.note ?? '',
+    })
+  }
+  return rows
+}
+
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
   "segment": [
@@ -82,6 +118,45 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "负责人": "杆塔记录样例3",
       "生效版本": "杆塔记录样例3",
       "附注": "杆塔记录样例3"
+    },
+    {
+      "id": 4,
+      "status": "已确认",
+      "pending": false,
+      "abnormal": false,
+      "杆塔编号": "T-9",
+      "杆塔类型": "角钢塔",
+      "经纬坐标": "114.102E,30.512N",
+      "登记编号": "T-9",
+      "负责人": "周建国",
+      "生效版本": "v2026.12",
+      "附注": "北岭步道 9 号杆塔，P-014 照片原归属"
+    },
+    {
+      "id": 5,
+      "status": "已确认",
+      "pending": false,
+      "abnormal": false,
+      "杆塔编号": "T-12",
+      "杆塔类型": "钢管塔",
+      "经纬坐标": "114.128E,30.536N",
+      "登记编号": "T-12",
+      "负责人": "周建国",
+      "生效版本": "v2026.12",
+      "附注": "北岭步道 12 号杆塔，持有带 T-12 塔号的现场凭据"
+    },
+    {
+      "id": 6,
+      "status": "待确认",
+      "pending": true,
+      "abnormal": false,
+      "杆塔编号": "T-15",
+      "杆塔类型": "水泥杆",
+      "经纬坐标": "114.151E,30.558N",
+      "登记编号": "T-15",
+      "负责人": "吴敏",
+      "生效版本": "v2026.12",
+      "附注": "北岭步道 15 号杆塔，归属申请尚待补带塔号凭据"
     }
   ],
   "ot": [
@@ -371,47 +446,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "仪器台账样例3"
     }
   ],
-  "photo": [
-    {
-      "id": 1,
-      "status": "草稿",
-      "pending": true,
-      "abnormal": false,
-      "照片编号": "PHOT-0001",
-      "拍摄对象": "现场照片样例1",
-      "杆塔编号": "PHOT-0001",
-      "登记编号": "PHOT-0001",
-      "负责人": "现场照片样例1",
-      "生效版本": "现场照片样例1",
-      "附注": "现场照片样例1"
-    },
-    {
-      "id": 2,
-      "status": "待确认",
-      "pending": true,
-      "abnormal": true,
-      "照片编号": "PHOT-0002",
-      "拍摄对象": "现场照片样例2",
-      "杆塔编号": "PHOT-0002",
-      "登记编号": "PHOT-0002",
-      "负责人": "现场照片样例2",
-      "生效版本": "现场照片样例2",
-      "附注": "现场照片样例2"
-    },
-    {
-      "id": 3,
-      "status": "已确认",
-      "pending": false,
-      "abnormal": false,
-      "照片编号": "PHOT-0003",
-      "拍摄对象": "现场照片样例3",
-      "杆塔编号": "PHOT-0003",
-      "登记编号": "PHOT-0003",
-      "负责人": "现场照片样例3",
-      "生效版本": "现场照片样例3",
-      "附注": "现场照片样例3"
-    }
-  ],
+  "photo": buildPhotoSeed(),
   "colony": [
     {
       "id": 1,
